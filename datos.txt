@@ -1,0 +1,11 @@
+[USUARIOS]
+Donante|yosman|pepito
+Fundacion|fundacionalberto|cacasucia
+Administrador|administrador|admin123
+
+[DONACIONES]
+yosman|fundacionalberto|100.0|ALIMENTOS
+
+[MENSAJES]
+yosman->fundacionalberto|hola
+fundacionalberto->yosman|explicame ol
