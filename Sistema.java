@@ -68,67 +68,183 @@ public class Sistema {
         }
     }
 
-    private void menuUsuario() {
-        int opcion;
+private void menuUsuario() {
+    int opcion;
 
-        do {
-            limpiarPantalla();
-            System.out.println("=== Menú de usuario (" + usuarioActual.getNombre() + ") ===");
-            System.out.println("1. Listar fundaciones");
-            System.out.println("2. Donar");
-            System.out.println("3. Enviar mensaje");
-            System.out.println("4. Ver mensajes");
-            System.out.println("5. Cerrar sesión");
-            System.out.print("Opción: ");
-            opcion = sc.nextInt();
+    do {
+        limpiarPantalla();
+        System.out.println("=== Menú de usuario (" + usuarioActual.getNombre() + ") ===");
+        System.out.println("1. Listar fundaciones");
+        System.out.println("2. Donar");
+        System.out.println("3. Enviar mensaje");
+        System.out.println("4. Ver mensajes");
+        System.out.println("5. Ver leaderboard de donantes");
+        System.out.println("6. Cerrar sesión");
+        System.out.print("Opción: ");
+        opcion = sc.nextInt();
+        sc.nextLine();
+
+        switch (opcion) {
+            case 1 -> listarFundaciones();
+            case 2 -> realizarDonacion();
+            case 3 -> enviarMensaje();
+            case 4 -> verMensajes();
+            case 5 -> verLeaderboard();
+            case 6 -> usuarioActual = null;
+            default -> System.out.println("Opción inválida.");
+        }
+
+        if (opcion != 6) {
+            System.out.println("\nPresione ENTER para continuar...");
             sc.nextLine();
+        }
 
-            switch (opcion) {
-                case 1 -> listarFundaciones();
-                case 2 -> realizarDonacion();
-                case 3 -> enviarMensaje();
-                case 4 -> verMensajes();
-                case 5 -> usuarioActual = null;
-                default -> System.out.println("Opción inválida.");
-            }
+    } while (usuarioActual != null);
+}
 
-            if (opcion != 4) {
-                System.out.println("\nPresione ENTER para continuar...");
-                sc.nextLine();
-            }
+private void verLeaderboard() {
+    limpiarPantalla();
+    System.out.println("=== Leaderboard de Donantes ===");
 
-        } while (usuarioActual != null);
+    HashMap<Donante, Double> dinero = new HashMap<>();
+    HashMap<Donante, Integer> objetos = new HashMap<>();
+
+    // Recorrer todas las donaciones
+    for (Donacion d : donaciones) {
+        Donante don = d.getDonante();
+
+        // Si el monto es -1 → es un objeto
+        if (d.getMonto() == -1) {
+            objetos.put(don, objetos.getOrDefault(don, 0) + 1);
+        } else {
+            dinero.put(don, dinero.getOrDefault(don, 0.0) + d.getMonto());
+        }
     }
 
-    private void menuAdministrador() {
-        int opcion;
-
-        do {
-            limpiarPantalla();
-            System.out.println("=== Menú Administrador (" + usuarioActual.getNombre() + ") ===");
-            System.out.println("1. Listar usuarios");
-            System.out.println("2. Listar donaciones");
-            System.out.println("3. Listar mensajes");
-            System.out.println("4. Cerrar sesión");
-            System.out.print("Opción: ");
-            opcion = sc.nextInt();
-            sc.nextLine();
-
-            switch (opcion) {
-                case 1 -> listarUsuariosAdmin();
-                case 2 -> listarDonacionesAdmin();
-                case 3 -> listarMensajesAdmin();
-                case 4 -> usuarioActual = null;
-                default -> System.out.println("Opción inválida.");
-            }
-
-            if (opcion != 4) {
-                System.out.println("\nPresione ENTER para continuar...");
-                sc.nextLine();
-            }
-
-        } while (usuarioActual != null);
+    if (dinero.isEmpty() && objetos.isEmpty()) {
+        System.out.println("Aún no hay donaciones.");
+        return;
     }
+
+    List<Donante> ranking = new ArrayList<>();
+
+    for (Usuario u : usuarios) {
+        if (u instanceof Donante) {
+            ranking.add((Donante) u);
+        }
+    }
+
+    // Orden: más dinero → si empatan, más objetos
+    ranking.sort((a, b) -> {
+        double da = dinero.getOrDefault(a, 0.0);
+        double db = dinero.getOrDefault(b, 0.0);
+
+        if (db != da)
+            return Double.compare(db, da);
+
+        int oa = objetos.getOrDefault(a, 0);
+        int ob = objetos.getOrDefault(b, 0);
+
+        return Integer.compare(ob, oa);
+    });
+
+    int pos = 1;
+    for (Donante d : ranking) {
+
+        double totalDinero = dinero.getOrDefault(d, 0.0);
+        int totalObjetos = objetos.getOrDefault(d, 0);
+
+        // Si un usuario no ha donado nada, no aparece
+        if (totalDinero == 0 && totalObjetos == 0)
+            continue;
+
+        System.out.println(
+            pos + ". " + d.getNombre() +
+            " — $" + totalDinero +
+            " | " + totalObjetos + " objetos"
+        );
+
+        pos++;
+    }
+}
+
+
+
+
+private void menuAdministrador() {
+    int opcion;
+
+    do {
+        limpiarPantalla();
+        System.out.println("=== Menú Administrador (" + usuarioActual.getNombre() + ") ===");
+        System.out.println("1. Listar usuarios");
+        System.out.println("2. Listar donaciones");
+        System.out.println("3. Listar mensajes");
+        System.out.println("4. Eliminar usuario");
+        System.out.println("5. Cerrar sesión");
+        System.out.print("Opción: ");
+        opcion = sc.nextInt();
+        sc.nextLine();
+
+        switch (opcion) {
+            case 1 -> listarUsuariosAdmin();
+            case 2 -> listarDonacionesAdmin();
+            case 3 -> listarMensajesAdmin();
+            case 4 -> eliminarUsuarioAdmin();
+            case 5 -> usuarioActual = null;
+            default -> System.out.println("Opción inválida.");
+        }
+
+        if (opcion != 5) {
+            System.out.println("\nPresione ENTER para continuar...");
+            sc.nextLine();
+        }
+
+    } while (usuarioActual != null);
+}
+
+private void eliminarUsuarioAdmin() {
+    System.out.print("Nombre del usuario a eliminar: ");
+    String nombre = sc.nextLine();
+
+    Usuario u = buscarUsuario(nombre);
+
+    if (u == null) {
+        System.out.println("No existe un usuario con ese nombre.");
+        return;
+    }
+
+    if (u instanceof Administrador) {
+        System.out.println("No puedes eliminar a otro administrador.");
+        return;
+    }
+
+    if (u == usuarioActual) {
+        System.out.println("No puedes eliminar tu propia cuenta.");
+        return;
+    }
+
+    // Eliminar mensajes asociados
+    mensajes.removeIf(m -> m.getEmisor().equals(u) || m.getReceptor().equals(u));
+
+    // Eliminar donaciones hechas por él o hacia él (si es fundación)
+    donaciones.removeIf(d ->
+            d.getDonante().equals(u) ||
+            d.getFundacion().equals(u)
+    );
+
+    // Si es fundación, retirarla de la lista de fundaciones
+    if (u instanceof Fundacion) {
+        fundaciones.remove((Fundacion) u);
+    }
+
+    // Finalmente eliminarlo de usuarios
+    usuarios.remove(u);
+
+    System.out.println("Usuario eliminado correctamente.");
+}
+
+
 
     private void registrarse() {
         limpiarPantalla();
@@ -203,51 +319,57 @@ public class Sistema {
         }
     }
 
-    private void realizarDonacion() {
-        if (!(usuarioActual instanceof Donante)) {
-            System.out.println("Solo los donantes pueden donar.");
-            return;
-        }
-
-        System.out.print("Fundación: ");
-        String fundNom = sc.nextLine();
-        Fundacion fund = buscarFundacion(fundNom);
-
-        if (fund == null) {
-            System.out.println("Fundación no encontrada.");
-            return;
-        }
-
-        
-
-        System.out.println("Categoría:");
-        int i = 1;
-        for (CategoriaDonacion c : CategoriaDonacion.values()) {
-            System.out.println(i + ". " + c);
-            i++;
-        }
-        
-        System.out.print("Seleccione categoría: ");
-        int catIndex = sc.nextInt();
-        sc.nextLine();
-        
-        if (catIndex < 1 || catIndex > CategoriaDonacion.values().length) {
-            System.out.println("Categoría inválida.");
-            return;
-        }
-        
-        CategoriaDonacion categoria = CategoriaDonacion.values()[catIndex - 1];
-        
-        System.out.print("Monto: ");
-        double monto = sc.nextDouble();
-        sc.nextLine();
-
-        Donacion d = new Donacion((Donante) usuarioActual, fund, monto, categoria);
-        donaciones.add(d);
-        fund.recibirDonacion(d);
-
-        System.out.println("Donación registrada.");
+private void realizarDonacion() {
+    if (!(usuarioActual instanceof Donante)) {
+        System.out.println("Solo los donantes pueden donar.");
+        return;
     }
+
+    System.out.print("Fundación: ");
+    String fundNom = sc.nextLine();
+    Fundacion fund = buscarFundacion(fundNom);
+
+    if (fund == null) {
+        System.out.println("Fundación no encontrada.");
+        return;
+    }
+
+    System.out.println("Categoría:");
+    int i = 1;
+    for (CategoriaDonacion c : CategoriaDonacion.values()) {
+        System.out.println(i + ". " + c);
+        i++;
+    }
+
+    System.out.print("Seleccione categoría: ");
+    int catIndex = sc.nextInt();
+    sc.nextLine();
+
+    if (catIndex < 1 || catIndex > CategoriaDonacion.values().length) {
+        System.out.println("Categoría inválida.");
+        return;
+    }
+
+    CategoriaDonacion categoria = CategoriaDonacion.values()[catIndex - 1];
+
+    double monto;
+
+    if (categoria == CategoriaDonacion.DINERO) {
+        System.out.print("Monto: ");
+        monto = sc.nextDouble();
+        sc.nextLine();
+    } else {
+        monto = -1;  // Donación no monetaria
+        System.out.println("Donación registrada como objeto.");
+    }
+
+    Donacion d = new Donacion((Donante) usuarioActual, fund, monto, categoria);
+    donaciones.add(d);
+    fund.recibirDonacion(d);
+
+    System.out.println("Donación registrada.");
+}
+
 
     private void enviarMensaje() {
         System.out.print("Receptor: ");

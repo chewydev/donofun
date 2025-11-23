@@ -8,7 +8,7 @@ public class Donacion {
     public Donacion(Donante donante, Fundacion fundacion, double monto, CategoriaDonacion categoria) {
     this.donante = donante;
     this.fundacion = fundacion;
-    this.monto = monto; // <--- ARREGLADO
+    this.monto = monto;
     this.categoria = categoria;
 }
 
